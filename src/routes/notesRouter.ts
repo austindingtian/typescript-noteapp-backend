@@ -1,7 +1,6 @@
 import express, { Request, Response, NextFunction } from 'express';
 import { getAllNotes, getNoteById, createNote, updateNote, deleteNote } from '../services/noteService';
-import { NewNote, Note } from '../db/schema';
-import { NewNoteSchema } from '../utils';
+import { NewNote, Note, NewNoteSchema } from '../db/schema';
 import * as z from "zod";
 
 const router = express.Router();

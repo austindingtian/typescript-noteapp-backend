@@ -1,4 +1,5 @@
 import { serial, pgTable, text, boolean, time } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
 
 export const notesTable = pgTable("notes", {
   id: serial('id').primaryKey(),
@@ -7,5 +8,6 @@ export const notesTable = pgTable("notes", {
   date: time().defaultNow(),
 });
 
-export type NewNote = typeof notesTable.$inferInsert;
 export type Note = typeof notesTable.$inferSelect;
+export type NewNote = typeof notesTable.$inferInsert;
+export const NewNoteSchema = createInsertSchema(notesTable);
