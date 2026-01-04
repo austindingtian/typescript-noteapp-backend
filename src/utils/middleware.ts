@@ -1,0 +1,35 @@
+import { Request, Response, NextFunction } from "express";
+import { NewNoteSchema } from "../db/schema";
+import * as z from "zod";
+import * as logger from "./logger";
+
+export const requestLogger = (req: Request, _res: Response, next: NextFunction) => {
+  logger.info('Method:', req.method);
+  logger.info('Path:  ', req.path);
+  logger.info('Body:  ', req.body);
+  logger.info('---');
+  next();
+};
+
+export const unknownEndpoint = (_req: Request, res: Response) => {
+  res.status(404).send({ error: 'unknown endpoint' });
+};
+
+export const newNoteParser = (req: Request, _res: Response, next: NextFunction) => {
+  try {    
+    req.body = NewNoteSchema.parse(req.body);    
+    next();
+  } catch (error: unknown) {
+    next(error);
+  }
+};
+
+export const errorMiddleware = (error: unknown, _req: Request, res: Response, next: NextFunction) => {
+  if (error instanceof z.ZodError) {
+    logger.error(error.message);
+    res.status(400).send({ error: error.issues });
+  } else {
+    res.status(400).send({ error: 'unknown error' });
+    next(error);
+  }
+};

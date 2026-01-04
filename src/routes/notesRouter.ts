@@ -1,29 +1,10 @@
-import express, { Request, Response, NextFunction } from 'express';
+import express, { Request, Response } from 'express';
 import { getAllNotes, getNoteById, createNote, updateNote, deleteNote } from '../services/noteService';
-import { NewNote, Note, NewNoteSchema } from '../db/schema';
-import * as z from "zod";
-import * as logger from '../utils/logger';
+import { NewNote, Note } from '../db/schema';
+import { newNoteParser, errorMiddleware } from '../utils/middleware';
+// import * as logger from '../utils/logger';
 
 const router = express.Router();
-
-const newNoteParser = (req: Request, _res: Response, next: NextFunction) => {
-  try {    
-    req.body = NewNoteSchema.parse(req.body);    
-    next();
-  } catch (error: unknown) {
-    next(error);
-  }
-};
-
-const errorMiddleware = (error: unknown, _req: Request, res: Response, next: NextFunction) => {
-  if (error instanceof z.ZodError) {
-    logger.error(error.message);
-    res.status(400).send({ error: error.issues });
-  } else {
-    res.status(400).send({ error: 'unknown error' });
-    next(error);
-  }
-};
 
 router.get('/', async (_req, res: Response<Note[]>) => {
   const notes = await getAllNotes();
@@ -61,6 +42,7 @@ router.delete('/:id', async (req, res) => {
   await deleteNote(Number(req.params.id));
   res.status(204).end();
 });
+
 router.use(errorMiddleware);
 
 export default router;
