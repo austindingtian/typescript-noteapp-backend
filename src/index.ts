@@ -1,6 +1,7 @@
 import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import noteRouter from './routes/notesRouter';
+import * as logger from './utils/logger';
 
 const app = express();
 
@@ -11,10 +12,10 @@ const options: cors.CorsOptions = {
 };
 
 const requestLogger = (req: Request, _res: Response, next: NextFunction) => {
-  console.log('Method:', req.method);
-  console.log('Path:  ', req.path);
-  console.log('Body:  ', req.body);
-  console.log('---');
+  logger.info('Method:', req.method);
+  logger.info('Path:  ', req.path);
+  logger.info('Body:  ', req.body);
+  logger.info('---');
   next();
 };
 
@@ -32,5 +33,5 @@ app.use(unknownEndpoint);
 const PORT = process.env.PORT || 3090;
 
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  logger.info(`Server running on port ${PORT}`);
 });

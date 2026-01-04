@@ -2,6 +2,7 @@ import express, { Request, Response, NextFunction } from 'express';
 import { getAllNotes, getNoteById, createNote, updateNote, deleteNote } from '../services/noteService';
 import { NewNote, Note, NewNoteSchema } from '../db/schema';
 import * as z from "zod";
+import * as logger from '../utils/logger';
 
 const router = express.Router();
 
@@ -16,6 +17,7 @@ const newNoteParser = (req: Request, _res: Response, next: NextFunction) => {
 
 const errorMiddleware = (error: unknown, _req: Request, res: Response, next: NextFunction) => {
   if (error instanceof z.ZodError) {
+    logger.error(error.message);
     res.status(400).send({ error: error.issues });
   } else {
     res.status(400).send({ error: 'unknown error' });
