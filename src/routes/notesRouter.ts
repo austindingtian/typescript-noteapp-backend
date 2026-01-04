@@ -1,5 +1,5 @@
 import express, { Request, Response, NextFunction } from 'express';
-import { getAllNotes, getNoteById, createNote, updateNote } from '../services/noteService';
+import { getAllNotes, getNoteById, createNote, updateNote, deleteNote } from '../services/noteService';
 import { NewNote, Note } from '../db/schema';
 import { NewNoteSchema } from '../utils';
 import * as z from "zod";
@@ -19,7 +19,7 @@ const errorMiddleware = (error: unknown, _req: Request, res: Response, next: Nex
   if (error instanceof z.ZodError) {
     res.status(400).send({ error: error.issues });
   } else {
-    res.status(400).send({error: 'unknown error'});
+    res.status(400).send({ error: 'unknown error' });
     next(error);
   }
 };
@@ -54,6 +54,11 @@ router.put('/:id', newNoteParser, async (req: Request<{id: string}, unknown, New
   } else {
     res.sendStatus(404);
   }
+});
+
+router.delete('/:id', async (req, res) => {
+  await deleteNote(Number(req.params.id));
+  res.status(204).end();
 });
 router.use(errorMiddleware);
 

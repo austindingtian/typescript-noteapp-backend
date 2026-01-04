@@ -20,3 +20,7 @@ export async function updateNote(id: Note['id'], data: Partial<Omit<Note, 'id'>>
   const updatedNote = await db.update(notesTable).set(data).where(eq(notesTable.id, id)).returning();
   return updatedNote.find(n => n.id === id);
 }
+
+export async function deleteNote(id: Note['id']) {
+  await db.delete(notesTable).where(eq(notesTable.id, id));
+}
