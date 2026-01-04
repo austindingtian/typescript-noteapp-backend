@@ -1,7 +1,7 @@
 import express, { Request, Response } from 'express';
-import { getAllNotes, getNoteById, createNote, updateNote, deleteNote } from '../services/noteService';
-import { NewNote, Note } from '../db/schema';
-import { newNoteParser, errorMiddleware } from '../utils/middleware';
+import { getAllNotes, getNoteById, createNote, updateNote, deleteNote } from '../services/noteService.js';
+import { NewNote, Note } from '../db/schema.js';
+import { newNoteParser, errorMiddleware } from '../utils/middleware.js';
 // import * as logger from '../utils/logger';
 
 const router = express.Router();
@@ -14,11 +14,10 @@ router.get('/', async (_req, res: Response<Note[]>) => {
 router.get('/:id', async (req, res) => {
   const note = await getNoteById(Number(req.params.id));
   
-  if (note) {
-    res.send(note);
-  } else {
+  if (!note) {
     res.sendStatus(404);
   }
+  res.send(note);
 });
 
 router.post('/', newNoteParser, async (req: Request<unknown, unknown, NewNote>, res: Response<Note>) => {
@@ -31,11 +30,10 @@ router.put('/:id', newNoteParser, async (req: Request<{id: string}, unknown, New
   const updatedNote = req.body;
   const note = await updateNote(Number(req.params.id), updatedNote);
   
-  if (note) {
-    res.status(201).json(note);
-  } else {
+  if (!note) {
     res.sendStatus(404);
   }
+  res.status(201).json(note);
 });
 
 router.delete('/:id', async (req, res) => {

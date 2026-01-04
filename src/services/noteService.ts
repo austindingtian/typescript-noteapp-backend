@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
-import { db } from "../db";
-import { notesTable, Note, NewNote } from "../db/schema";
+import { db } from "../db/index.js";
+import { notesTable, Note, NewNote } from "../db/schema.js";
 
 export async function createNote(data: NewNote): Promise<Note[]> {
   const note = await db.insert(notesTable).values(data).returning();

@@ -1,7 +1,8 @@
 import { Request, Response, NextFunction } from "express";
-import { NewNoteSchema } from "../db/schema";
+import { NewNoteSchema } from "../db/schema.js";
 import * as z from "zod";
-import * as logger from "./logger";
+import * as logger from "./logger.js";
+import { DrizzleQueryError } from "drizzle-orm";
 
 export const requestLogger = (req: Request, _res: Response, next: NextFunction) => {
   logger.info('Method:', req.method);
@@ -28,8 +29,10 @@ export const errorMiddleware = (error: unknown, _req: Request, res: Response, ne
   if (error instanceof z.ZodError) {
     logger.error(error.message);
     res.status(400).send({ error: error.issues });
+  } else if (error instanceof DrizzleQueryError) {
+    logger.error(error.message);
+    res.status(400).send({ error: "Malformatted id" });
   } else {
-    res.status(400).send({ error: 'unknown error' });
     next(error);
   }
 };
