@@ -1,40 +1,22 @@
-import noteData from '../../data/notedb';
-import { Note, NewNote } from '../types';
+import { eq } from "drizzle-orm";
+import { db } from "../db";
+import { notesTable, Note, NewNote } from "../db/schema";
 
-const notes: Note[] = noteData;
-
-const getNotes = (): Note[] => {
-  return notes;
-};
-
-const addNote = (note: NewNote): Note => {
-  //console.log(`The note service is seeing this as the note: ${JSON.stringify(note)}`);
-  
-  const newNote = {
-    id: Math.max(...notes.map(n => n.id)) + 1,
-    ...note
-  };
-
-  notes.push(newNote);
-  //console.log(notes);
-  
-  return newNote;
-};
-
-const findById = (id: number): Note | undefined => {
-  const note = notes.find(n => n.id === id);  
+export async function createNote(data: NewNote): Promise<Note[]> {
+  const note = await db.insert(notesTable).values(data).returning();
   return note;
-};
+}
 
-const updateNote = (id: number, updatedNote: NewNote)=> {
-  const foundIndex = notes.findIndex(note => note.id == id);
-  notes[foundIndex] = {id: id, ...updatedNote};
-  return notes[foundIndex];
-};
+export async function getAllNotes(): Promise<Note[]> {
+  return db.select().from(notesTable);
+}
 
-export default {
-  getNotes,
-  addNote,
-  findById,
-  updateNote
-};
+export async function getNoteById(id: Note['id']): Promise<Note | undefined> {
+  const note = await db.select().from(notesTable).where(eq(notesTable.id, id));
+  return note.find(n => n.id === id);
+}
+
+export async function updateNote(id: Note['id'], data: Partial<Omit<Note, 'id'>>): Promise<Note | undefined> {
+  const updatedNote = await db.update(notesTable).set(data).where(eq(notesTable.id, id)).returning();
+  return updatedNote.find(n => n.id === id);
+}
