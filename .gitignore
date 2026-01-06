@@ -2,3 +2,4 @@ node_modules
 postgresql_data
 drizzle
 .env
+.dockerignore
