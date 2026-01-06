@@ -23,7 +23,7 @@ router.get('/:id', async (req, res) => {
 router.post('/', newNoteParser, async (req: Request<unknown, unknown, NewNote>, res: Response<Note>) => {
   const addedNote = await createNote(req.body);
   
-  res.json(...addedNote);
+  res.status(201).json(...addedNote);
 });
 
 router.put('/:id', newNoteParser, async (req: Request<{id: string}, unknown, NewNote>, res) => {

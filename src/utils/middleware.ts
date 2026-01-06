@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import { NewNoteSchema } from "../db/schema.js";
+import { NewNoteSchema, NewUserSchema } from "../db/schema.js";
 import * as z from "zod";
 import * as logger from "./logger.js";
 import { DrizzleQueryError } from "drizzle-orm";
@@ -19,6 +19,15 @@ export const unknownEndpoint = (_req: Request, res: Response) => {
 export const newNoteParser = (req: Request, _res: Response, next: NextFunction) => {
   try {    
     req.body = NewNoteSchema.parse(req.body);    
+    next();
+  } catch (error: unknown) {
+    next(error);
+  }
+};
+
+export const NewUserParser = (req: Request, _res: Response, next: NextFunction) => {
+  try {
+    NewUserSchema.parse(req.body);
     next();
   } catch (error: unknown) {
     next(error);

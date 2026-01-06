@@ -1,0 +1,8 @@
+POST http://localhost:3090/api/users/
+Content-Type: application/json
+
+{
+  "name": "Titan",
+  "username": "titan_doggo",
+  "password": "thisatestpassword2"
+}

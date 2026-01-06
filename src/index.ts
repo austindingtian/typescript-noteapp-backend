@@ -4,6 +4,7 @@ import { PORT, corsOptions } from './utils/config.js';
 import * as logger from './utils/logger.js';
 import { requestLogger, unknownEndpoint } from './utils/middleware.js';
 import noteRouter from './routes/notesRouter.js';
+import userRouter from './routes/usersRouter.js';
 import { checkDBConnection } from './db/index.js';
 
 const app = express();
@@ -13,6 +14,7 @@ app.use(express.static('dist'));
 app.use(express.json());
 app.use(requestLogger);
 app.use('/api/notes', noteRouter);
+app.use('/api/users', userRouter);
 app.use(unknownEndpoint);
 
 try {
