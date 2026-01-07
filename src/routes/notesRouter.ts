@@ -1,7 +1,7 @@
 import express, { Request, Response } from 'express';
 import { getAllNotes, getNoteById, createNote, updateNote, deleteNote } from '../services/noteService.js';
-import { NewNote, Note } from '../db/schema.js';
 import { newNoteParser, errorMiddleware } from '../utils/middleware.js';
+import { Note, NewNote } from '../utils/types.js';
 // import * as logger from '../utils/logger';
 
 const router = express.Router();

@@ -1,8 +1,8 @@
 import { Request, Response, NextFunction } from "express";
-import { NewNoteSchema, NewUserSchema } from "../db/schema.js";
 import * as z from "zod";
 import * as logger from "./logger.js";
 import { DrizzleQueryError } from "drizzle-orm";
+import { NewNoteSchema, NewUserSchema } from "./types.js";
 
 export const requestLogger = (req: Request, _res: Response, next: NextFunction) => {
   logger.info('Method:', req.method);
@@ -38,10 +38,20 @@ export const errorMiddleware = (error: unknown, _req: Request, res: Response, ne
   if (error instanceof z.ZodError) {
     logger.error(error.message);
     res.status(400).send({ error: error.issues });
-  } else if (error instanceof DrizzleQueryError) {
-    logger.error(error.message);
-    res.status(400).send({ error: "Malformatted id" });
+  } else if (error instanceof DrizzleQueryError && error.cause !== undefined) {
+    logger.error([error.message, error.cause.message]);
+    res.status(400).json({error: resolveDrizzleQueryError(error)});
   } else {
     next(error);
   }
+};
+
+const resolveDrizzleQueryError = (error: DrizzleQueryError) => {
+  if (error.cause?.message.includes('violates unique constraint "users_username_unique"')) {
+    return 'expected `username` to be unique';
+  } else if (error.cause?.message.includes('invalid input syntax')) {
+    return 'malformatted id';
+  }
+
+  return 'unknown error';
 };

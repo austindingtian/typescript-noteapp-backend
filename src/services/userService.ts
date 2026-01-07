@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "../db/index.js";
-import { usersTable, User, NewUser } from "../db/schema.js";
+import { usersTable } from "../db/schema.js";
+import { User, NewUser } from "../utils/types.js";
 import bcrypt from "bcrypt";
 
 // const { passwordHash, ...rest } = getTableColumns(usersTable);

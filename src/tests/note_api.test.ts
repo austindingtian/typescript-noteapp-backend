@@ -1,7 +1,8 @@
 import { it, describe, expect, beforeEach, afterAll } from 'vitest';
 import supertest from 'supertest';
 import app from '../app.js';
-import { Note, NewNote, notesTable } from '../db/schema.js';
+import { notesTable } from '../db/schema.js';
+import { Note, NewNote } from '../utils/types.js';
 import { db } from '../db/index.js';
 
 const api = supertest(app);
@@ -17,11 +18,14 @@ const initialData: NewNote[] = [
   }
 ];
 
+let notesAtStart: Note[];
+
 beforeEach(async () => {
   await db.delete(notesTable);
   for (const note of initialData) {
     await db.insert(notesTable).values(note);
   }
+  notesAtStart = await db.select().from(notesTable);
 });
 
 describe('GET /api/notes', () => {
@@ -40,7 +44,6 @@ describe('GET /api/notes', () => {
 
   describe('GET /api/notes/:id', () => {
     it('succeeds with valid id', async () => {
-      const notesAtStart = await db.select().from(notesTable);
       const existingNote = notesAtStart[0];
 
       const resultNote = await api
@@ -63,9 +66,6 @@ describe('GET /api/notes', () => {
         .get(`/api/notes/${invalidId}`)
         .expect(400);
     });
-
-
-
   });
 
 });
@@ -109,7 +109,6 @@ describe('POST /api/notes', () => {
 
 describe('DELETE /api/notes/:id', () => {
   it('succeeds with status code 204 if id is valid', async () => {
-      const notesAtStart = await db.select().from(notesTable);
       const noteToDelete = notesAtStart[0];
 
       await api.delete(`/api/notes/${noteToDelete.id}`).expect(204);
@@ -119,7 +118,7 @@ describe('DELETE /api/notes/:id', () => {
       const ids = notesAtEnd.map(n => n.id);
       expect(!ids.includes(noteToDelete.id));
 
-      expect(notesAtEnd.length).toStrictEqual(initialData.length - 1);
+      expect(notesAtEnd.length).toStrictEqual(notesAtStart.length - 1);
     });
 });
 
@@ -137,7 +136,6 @@ describe('PUT /api/notes/:id', () => {
   });
 
   it('fails with status code 400 if data invalid', async () => {
-    const notesAtStart = await db.select().from(notesTable);
     const noteToUpdate = notesAtStart[0];
 
     const updatedFields = {
@@ -152,7 +150,6 @@ describe('PUT /api/notes/:id', () => {
   });
 
   it('suceeds with status code 201 if note exists', async () => {
-    const notesAtStart = await db.select().from(notesTable);
     const noteToUpdate = notesAtStart[0];
 
     const updatedFields = {
