@@ -7,13 +7,15 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "tsc": "tsc",
-    "test": "NODE_ENV=test vitest",
-    "test:coverage": "NODE_ENV=test vitest --coverage",
-    "dev": "tsx --watch --env-file .env src/index.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "type-check": "tsc --noEmit",
+    "db:test": "NODE_ENV=test drizzle-kit push",
+    "test": "npm run db:test && NODE_ENV=test vitest",
+    "test:coverage": "npm run db:test && NODE_ENV=test vitest --coverage",
+    "dev": "NODE_ENV=developmemnt tsx --watch src/index.ts",
     "dev:docker": "tsx --watch src/index.ts",
     "lint": "eslint .",
-    "start": "node --env-file .env build/index.js"
+    "start": "node build/index.js"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
@@ -37,6 +39,7 @@
   "dependencies": {
     "bcrypt": "^6.0.0",
     "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
     "drizzle-orm": "^0.45.1",
     "drizzle-zod": "^0.8.3",
     "express": "^5.1.0",

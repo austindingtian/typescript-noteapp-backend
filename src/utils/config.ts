@@ -1,3 +1,4 @@
+import 'dotenv/config';
 export const PORT = process.env.PORT || 3090;
 
 export const DATABASE_URL = process.env.NODE_ENV === 'test'
