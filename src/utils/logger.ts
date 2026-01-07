@@ -1,7 +1,11 @@
 export const info = (...params: unknown[]) => {
-  console.log(...params);
+  if(process.env.NODE_ENV !== "test") {
+    console.log(...params);
+  }
 };
 
 export const error = (...params: unknown[]) => {
-  console.error("Error:", ...params);
+  if(process.env.NODE_ENV !== "test") {
+    console.error("Error:", ...params);
+  }
 };

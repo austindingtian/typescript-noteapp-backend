@@ -7,11 +7,15 @@ services:
     ports:
       - 3090:3090
     volumes:
-      - ./:/app
+      - ./src:/app/src
+      - ./package.json:/app/package.json
     environment:
       DATABASE_URL: postgres://postgres:mysecretpassword@db:5432/postgres
     depends_on:
       - db
+    networks:
+      - notesapp-network
+
   db:
     image: postgres
     ports: 
@@ -20,3 +24,24 @@ services:
       POSTGRES_PASSWORD: mysecretpassword
     volumes:
        - ./drizzle:/var/lib/postgresql
+    networks:
+      - notesapp-network
+
+  db-test:
+    image: postgres
+    ports:
+      - 5433:5432
+    environment:
+      POSTGRES_DB: notesapp_test
+      POSTGRES_USER: notesapp
+      POSTGRES_PASSWORD: mysecretpassword
+    networks:
+      - notesapp-network
+
+# ========================================
+# Network Configuration
+# ========================================
+networks:
+  notesapp-network:
+    name: notesapp-network
+    driver: bridge
