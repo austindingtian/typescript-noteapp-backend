@@ -1,6 +1,6 @@
 import express, { Request, Response } from 'express';
 import { deleteUser, getAllUsers, getUserById, registerUser } from "../services/userService.js";
-import { NewUser, User } from '../db/schema.js';
+import { NewUser, User } from '../utils/types.js';
 import { errorMiddleware, NewUserParser } from '../utils/middleware.js';
 
 const router = express.Router();
