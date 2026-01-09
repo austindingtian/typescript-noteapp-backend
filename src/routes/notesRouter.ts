@@ -1,7 +1,8 @@
 import express, { Request, Response } from 'express';
 import { getAllNotes, getNoteById, createNote, updateNote, deleteNote } from '../services/noteService.js';
+import { getUserById } from '../services/userService.js';
 import { newNoteParser, errorMiddleware } from '../utils/middleware.js';
-import { Note, NewNote } from '../utils/types.js';
+import { Note, NewNote, APIError } from '../utils/types.js';
 // import * as logger from '../utils/logger';
 
 const router = express.Router();
@@ -20,10 +21,17 @@ router.get('/:id', async (req, res) => {
   res.send(note);
 });
 
-router.post('/', newNoteParser, async (req: Request<unknown, unknown, NewNote>, res: Response<Note>) => {
-  const addedNote = await createNote(req.body);
-  
-  res.status(201).json(...addedNote);
+router.post('/', newNoteParser, async (req: Request<unknown, unknown, NewNote>, res: Response<Note | APIError>) => {
+  const {userId, ...rest} = req.body;
+  const user = await getUserById(userId);
+
+  if (!user) {
+    res.status(400).json({error: 'userId missing or not valid'});
+  }
+  else {
+    const addedNote = await createNote({...rest, userId: user.id});
+    res.status(201).json(...addedNote);
+  }
 });
 
 router.put('/:id', newNoteParser, async (req: Request<{id: string}, unknown, NewNote>, res) => {
