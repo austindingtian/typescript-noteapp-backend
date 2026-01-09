@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import * as z from "zod";
 import * as logger from "./logger.js";
 import { DrizzleQueryError } from "drizzle-orm";
-import { NewNoteSchema, NewUserSchema } from "./types.js";
+import { NewNoteSchema, UserCredentialSchema } from "./types.js";
 
 export const requestLogger = (req: Request, _res: Response, next: NextFunction) => {
   logger.info('Method:', req.method);
@@ -25,9 +25,9 @@ export const newNoteParser = (req: Request, _res: Response, next: NextFunction) 
   }
 };
 
-export const NewUserParser = (req: Request, _res: Response, next: NextFunction) => {
+export const UserCredentialsParser = (req: Request, _res: Response, next: NextFunction) => {
   try {
-    NewUserSchema.parse(req.body);
+    req.body = UserCredentialSchema.parse(req.body);
     next();
   } catch (error: unknown) {
     next(error);

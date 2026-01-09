@@ -8,12 +8,12 @@ export const NewNoteSchema = createInsertSchema(notesTable);
 
 export type VerifiedUser = typeof usersTable.$inferSelect;
 export type User = Omit<VerifiedUser, 'passwordHash'>; // user with password hidden
-export const NewUserSchema = z.object({
+export const UserCredentialSchema = z.object({
   username: z.string(),
-  name: z.string(),
+  name: z.string().optional(),
   password: z.string().min(12),
 });
-export type NewUser = z.infer<typeof NewUserSchema>;
+export type UserCredentials = z.infer<typeof UserCredentialSchema>;
 export interface UserWithNotes extends User {
   notes: Note[];
 }

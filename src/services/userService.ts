@@ -1,14 +1,14 @@
 import { eq } from "drizzle-orm";
 import { db } from "../db/index.js";
 import { notesTable, usersTable } from "../db/schema.js";
-import { User, NewUser, UserWithNotes } from "../utils/types.js";
+import { User, UserCredentials, UserWithNotes, VerifiedUser } from "../utils/types.js";
 import bcrypt from "bcrypt";
 
 // const { passwordHash, ...rest } = getTableColumns(usersTable);
 
 const userWithoutPassword = {id: usersTable.id, username: usersTable.username, name: usersTable.name};
 // db queries
-export async function registerUser(data: NewUser): Promise<User[]> {
+export async function registerUser(data: UserCredentials): Promise<User[]> {
   const { password, ...rest } = data;
   const saltRounds = 10;
   const hash = await bcrypt.hash(password, saltRounds);
@@ -46,6 +46,12 @@ export async function getUserById(id: User['id']): Promise<User | undefined> {
   const user = await db.select(userWithoutPassword).from(usersTable).where(eq(usersTable.id, id));
   return user.find(u => u.id === id);
 }
+
+export async function getUserByUsername(username: User['username']): Promise<VerifiedUser| undefined> {
+  const user = await db.select().from(usersTable).where(eq(usersTable.username, username));
+  return user.find(u => u.username === username);
+}
+
 export async function deleteUser(id: User['id']) {
   await db.delete(usersTable).where(eq(usersTable.id, id));
 }

@@ -1,10 +1,10 @@
 import express, { Request, Response } from 'express';
 import { deleteUser, getAllUsersWithNotes, getUserById, registerUser } from "../services/userService.js";
-import { NewUser, User } from '../utils/types.js';
-import { errorMiddleware, NewUserParser } from '../utils/middleware.js';
+import { UserCredentials, User } from '../utils/types.js';
+import { errorMiddleware, UserCredentialsParser } from '../utils/middleware.js';
 const router = express.Router();
 
-router.post('/', NewUserParser, async(req: Request<unknown, unknown, NewUser>, res: Response<User>) => {
+router.post('/', UserCredentialsParser, async(req: Request<unknown, unknown, UserCredentials>, res: Response<User>) => {
   const user = await registerUser(req.body);
   res.status(201).json(...user);
 });
