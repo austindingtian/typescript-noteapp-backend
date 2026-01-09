@@ -42,13 +42,15 @@ export const errorMiddleware = (error: Error, _req: Request, res: Response, next
     res.status(400).send({ error: error.issues });
   } else if (error instanceof DrizzleQueryError && error.cause !== undefined) {
     logger.error([error.message, error.cause.message]);
-    res.status(400).json({error: resolveDrizzleQueryError(error)});
+    res.status(400).json({ error: resolveDrizzleQueryError(error) });
   } else if (error instanceof jwt.JsonWebTokenError) {
     logger.error(error.message);
-    res.status(401).json({error: 'invalid token'});
+    res.status(401).json({ error: 'invalid token' });
   } else if (error.message === 'token is missing') {
     logger.error(error.message);
-    res.status(401).json({error: error.message});
+    res.status(401).json({ error: error.message });
+  } else if (error instanceof jwt.TokenExpiredError) {
+    res.status(401).json({ error: 'token expired' });
   } else {
     next(error);
   }

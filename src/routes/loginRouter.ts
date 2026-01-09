@@ -27,7 +27,7 @@ router.post('/', UserCredentialsParser, async ( request: Request<unknown, unknow
     id: user.id
   };
 
-  const token = jwt.sign(userFortoken, SECRET!); 
+  const token = jwt.sign(userFortoken, SECRET!, {expiresIn: 60*60}); 
   console.log(jwt.verify(token, SECRET!));
   
   return response.status(200).send({token, username: user.username, name: user.name});
