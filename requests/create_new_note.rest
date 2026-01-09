@@ -1,7 +1,8 @@
 POST http://localhost:3090/api/notes
 Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6InRpdGFuX2RvZ2dvIiwiaWQiOjksImlhdCI6MTc2NzkzOTg2NX0.WHRJYxgVGy80AK7qZ2d7aLLM6LCE-2m97w-bUiHsZY0
 
 {
-  "content": "GraphQL is becoming a pretty popular API for receiving data from web servers",
+  "content": "Life without teeth is hard living",
   "important": true
 }

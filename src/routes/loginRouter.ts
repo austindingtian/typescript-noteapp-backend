@@ -6,6 +6,7 @@ import { getUserByUsername } from '../services/userService.js';
 import { UserCredentials} from '../utils/types.js';
 import bcrypt from "bcrypt";
 import jwt from 'jsonwebtoken';
+import { SECRET } from '../utils/config.js';
 
 const router = express.Router();
 
@@ -26,7 +27,9 @@ router.post('/', UserCredentialsParser, async ( request: Request<unknown, unknow
     id: user.id
   };
 
-  const token = jwt.sign(userFortoken, process.env.SECRET!); 
+  const token = jwt.sign(userFortoken, SECRET!); 
+  console.log(jwt.verify(token, SECRET!));
+  
   return response.status(200).send({token, username: user.username, name: user.name});
 });
 

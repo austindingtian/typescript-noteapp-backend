@@ -2,7 +2,9 @@ import { Request, Response, NextFunction } from "express";
 import * as z from "zod";
 import * as logger from "./logger.js";
 import { DrizzleQueryError } from "drizzle-orm";
-import { NewNoteSchema, UserCredentialSchema } from "./types.js";
+import { NewNoteSchema, User, UserCredentialSchema } from "./types.js";
+import jwt, { JwtPayload } from "jsonwebtoken";
+import { SECRET } from "./config.js";
 
 export const requestLogger = (req: Request, _res: Response, next: NextFunction) => {
   logger.info('Method:', req.method);
@@ -54,4 +56,23 @@ const resolveDrizzleQueryError = (error: DrizzleQueryError) => {
   }
 
   return 'unknown error';
+};
+
+export interface AuthRequest extends Request {
+  user?: Omit<User, 'name'>
+}
+
+export const tokenExtractor = (req: AuthRequest, res: Response, next: NextFunction) => {
+  const { authorization } = req.headers;
+  if (authorization && authorization.toLowerCase().startsWith('bearer ')) {
+      try {
+        const decoded = jwt.verify(authorization.substring(7), SECRET!) as JwtPayload;
+        req.user = decoded as User;
+      } catch {
+        res.status(401).json({ error: 'token invalid' });
+      }
+  }  else {
+    res.status(401).json({ error: 'token missing' });
+  }
+  next();
 };

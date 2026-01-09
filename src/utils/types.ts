@@ -3,8 +3,11 @@ import { notesTable, usersTable } from "../db/schema.js";
 import { createInsertSchema } from "drizzle-zod";
 
 export type Note = typeof notesTable.$inferSelect;
-export type NewNote = typeof notesTable.$inferInsert;
-export const NewNoteSchema = createInsertSchema(notesTable);
+export type InsertNote = typeof notesTable.$inferInsert;
+export const InsertNoteSchema = createInsertSchema(notesTable);
+
+export const NewNoteSchema = InsertNoteSchema.omit({userId: true});
+export type NewNote = Omit<InsertNote, 'userId'>;
 
 export type VerifiedUser = typeof usersTable.$inferSelect;
 export type User = Omit<VerifiedUser, 'passwordHash'>; // user with password hidden
