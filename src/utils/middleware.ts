@@ -3,7 +3,7 @@ import * as z from "zod";
 import * as logger from "./logger.js";
 import { DrizzleQueryError } from "drizzle-orm";
 import { NewNoteSchema, User, UserCredentialSchema } from "./types.js";
-import jwt, { JwtPayload } from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 import { SECRET } from "./config.js";
 
 export const requestLogger = (req: Request, _res: Response, next: NextFunction) => {
@@ -36,13 +36,19 @@ export const UserCredentialsParser = (req: Request, _res: Response, next: NextFu
   }
 };
 
-export const errorMiddleware = (error: unknown, _req: Request, res: Response, next: NextFunction) => {
+export const errorMiddleware = (error: Error, _req: Request, res: Response, next: NextFunction) => {
   if (error instanceof z.ZodError) {
     logger.error(error.message);
     res.status(400).send({ error: error.issues });
   } else if (error instanceof DrizzleQueryError && error.cause !== undefined) {
     logger.error([error.message, error.cause.message]);
     res.status(400).json({error: resolveDrizzleQueryError(error)});
+  } else if (error instanceof jwt.JsonWebTokenError) {
+    logger.error(error.message);
+    res.status(401).json({error: 'invalid token'});
+  } else if (error.message === 'token is missing') {
+    logger.error(error.message);
+    res.status(401).json({error: error.message});
   } else {
     next(error);
   }
@@ -62,17 +68,27 @@ export interface AuthRequest extends Request {
   user?: Omit<User, 'name'>
 }
 
-export const tokenExtractor = (req: AuthRequest, res: Response, next: NextFunction) => {
-  const { authorization } = req.headers;
-  if (authorization && authorization.toLowerCase().startsWith('bearer ')) {
-      try {
-        const decoded = jwt.verify(authorization.substring(7), SECRET!) as JwtPayload;
-        req.user = decoded as User;
-      } catch {
-        res.status(401).json({ error: 'token invalid' });
-      }
-  }  else {
-    res.status(401).json({ error: 'token missing' });
+async function verify(token: string, secret: string): Promise<jwt.JwtPayload> {
+    const decoded: jwt.JwtPayload = await new Promise((resolve, reject) => {
+      jwt.verify(token, secret, (err, decoded) => {
+        if (err) reject(err);
+        else resolve(decoded as jwt.JwtPayload);
+      });
+    });
+    return decoded;
   }
-  next();
+  
+export const tokenExtractor = async (req: AuthRequest, _res: Response, next: NextFunction) => {
+  const { authorization } = req.headers;
+  try {
+    if(authorization && authorization.toLowerCase().startsWith('bearer')) {
+      const decoded = await verify(authorization.substring(7), SECRET!);
+      req.user = decoded as User;
+      next();
+    } else {
+      next(new Error("token is missing"));
+    }
+  } catch(err){
+    next(err);
+  }
 };

@@ -31,14 +31,14 @@ router.post('/', tokenExtractor, newNoteParser, async (req: AuthRequest, res: Re
   }
 });
 
-router.put('/:id', newNoteParser, async (req: Request<{id: string}, unknown, NewNote>, res) => {
-  const updatedNote = req.body;
-  const note = await updateNote(Number(req.params.id), updatedNote);
-  
-  if (!note) {
-    res.sendStatus(404);
-  }
-  res.status(201).json(note);
+router.put('/:id', tokenExtractor, newNoteParser, async (req: Request<{id: string}, unknown, NewNote>, res) => {
+    const updatedNote = req.body;
+    const note = await updateNote(Number(req.params.id), updatedNote);
+    
+    if (!note) {
+      res.sendStatus(404);
+    }
+    res.status(201).json(note);
 });
 
 router.delete('/:id', async (req, res) => {
