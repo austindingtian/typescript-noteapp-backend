@@ -14,7 +14,12 @@ export const NewUserSchema = z.object({
   password: z.string().min(12),
 });
 export type NewUser = z.infer<typeof NewUserSchema>;
+export interface UserWithNotes extends User {
+  notes: Note[];
+}
 
-export const APIError = z.object({
+export const APIErrorSchema = z.object({
   error: z.string(),
 });
+
+export type APIError = z.infer<typeof APIErrorSchema>;

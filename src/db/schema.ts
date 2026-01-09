@@ -6,12 +6,12 @@ export const notesTable = pgTable("notes", {
   content: text().notNull(),
   important: boolean().default(false),
   date: time().defaultNow(),
-  // userId: integer('user_id').references(() => usersTable.id, {onDelete: "cascade"}),
+  userId: integer('user_id').references(() => usersTable.id, {onDelete: "cascade"}).notNull(),
 });
 
 export const usersTable = pgTable("users", {
   id: integer('id').primaryKey().generatedByDefaultAsIdentity(),
   username: varchar({ length: 255 }).notNull().unique(),
-  name: varchar({ length: 255 }).notNull(),
+  name: varchar({ length: 255 }),
   passwordHash: varchar('password', { length: 255 }).notNull(),
 });
