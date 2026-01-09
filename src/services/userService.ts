@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "../db/index.js";
-import { usersTable } from "../db/schema.js";
-import { User, NewUser } from "../utils/types.js";
+import { notesTable, usersTable } from "../db/schema.js";
+import { User, NewUser, UserWithNotes } from "../utils/types.js";
 import bcrypt from "bcrypt";
 
 // const { passwordHash, ...rest } = getTableColumns(usersTable);
@@ -18,9 +18,28 @@ export async function registerUser(data: NewUser): Promise<User[]> {
 }
 
 export async function getAllUsers(): Promise<User[]> {
-  const users = await db.select(userWithoutPassword).from(usersTable);
+  return await db.select(userWithoutPassword).from(usersTable);
+}
 
-  return users;
+export async function getAllUsersWithNotes(): Promise<User[]> {
+  const rows = await db.select({
+    user: userWithoutPassword,
+    note: notesTable,
+  }).from(usersTable).leftJoin(notesTable, eq(usersTable.id, notesTable.userId));
+
+  const result = rows.reduce<Map<number, UserWithNotes>>((acc, row) => {
+    const user = row.user;
+    const note = row.note;
+
+    if (typeof acc.get(user.id) === "undefined") {
+      acc.set(user.id, {...user, notes: []});
+    } else {
+      if (note) acc.get(user.id)?.notes.push(note);
+    }
+    return acc;
+  }, new Map());
+
+  return Array.from(result.values());
 }
 
 export async function getUserById(id: User['id']): Promise<User | undefined> {

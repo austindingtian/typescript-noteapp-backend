@@ -1,8 +1,7 @@
 import express, { Request, Response } from 'express';
-import { deleteUser, getAllUsers, getUserById, registerUser } from "../services/userService.js";
+import { deleteUser, getAllUsersWithNotes, getUserById, registerUser } from "../services/userService.js";
 import { NewUser, User } from '../utils/types.js';
 import { errorMiddleware, NewUserParser } from '../utils/middleware.js';
-
 const router = express.Router();
 
 router.post('/', NewUserParser, async(req: Request<unknown, unknown, NewUser>, res: Response<User>) => {
@@ -11,7 +10,7 @@ router.post('/', NewUserParser, async(req: Request<unknown, unknown, NewUser>, r
 });
 
 router.get('/', async (_req, res: Response<User[]>) => {
-  const users = await getAllUsers();
+  const users = await getAllUsersWithNotes();
   res.status(200).json(users);
 });
 
